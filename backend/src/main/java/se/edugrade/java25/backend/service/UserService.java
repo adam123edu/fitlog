@@ -29,10 +29,10 @@ public class UserService implements UserDetailsService {
     }
 
     public User registerUser(String username, String email, String password) {
-        if (userRepository.existByUsername(username)) {
+        if (userRepository.existsByUsername(username)) {
             throw new RuntimeException("Username already exists");
         }
-        if (userRepository.existByEmail(email)) {
+        if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
 
