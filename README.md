@@ -1,36 +1,40 @@
-# Projekt - Individuell uppgift 1: DevOps
+# 💪 FitLog — Workout Tracker
 
-## Förutsättningar
+Fullstack workout tracking app built with Spring Boot, React and MySQL.
 
-- Java Development Kit (Amazon Corretto) 21 LTS
-- Maven (för att bygga och köra projektet)
-- Git (för att hantera versionshantering)
-- SpringBoot
+## Tech Stack
+- **Backend:** Spring Boot 3, Java 21, JWT authentication
+- **Frontend:** React 19, Vite
+- **Database:** MySQL 8.0 (Docker)
+- **CI/CD:** GitHub Actions
+## Getting Started
 
-## Kravspecifikation
+### 1. Create a `.env` file in the project root
+```
+DB_NAME=workout_tracker
+DB_USER=workoutuser
+DB_PASSWORD=yourpassword
+DB_ROOT_PASSWORD=yourrootpassword
+JWT_SECRET=your-long-secret-key-here
+```
 
-För att projektet ska bli godkänt ska följande krav i filen [requirements.md](requirements.md)
-vara uppfyllda.
+### 2. Start backend + database
+```bash
+docker-compose up --build
+```
 
-## Rättning
+### 3. Start frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- Ni ska lämna in en inlämningsrapport i en markdown fil som
-  heter [`personal_reflections.md`](documentation/personal_reflections.md) i mappen `documentation`.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-## Betyg
-
-Sträcker sig från IG till VG.
-
-## Sista inlämningstid
-
-Hålltider finns på Learnpoint.
-
-- Ni kan göra färdigt er uppgift efter deadline men ni hamnar sist i prioritering med att rättas.
-- Om ni inte lämnar in något alls får ni IG på er inlämning.
-- Inlämningar ska forkas från huvudprojektet.
-
-## Frågor
-
-Återkom till utbildaren via Teams.
-
-_OBS! Är det frågor som fler än du själv har nytta av att få svar på, använd er av kanaler för frågor och svar._
+## Running Tests
+```bash
+cd backend
+./mvnw test
+```
+ 
