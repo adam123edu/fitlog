@@ -2,6 +2,7 @@ package se.edugrade.java25.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import se.edugrade.java25.backend.exception.ForbiddenException;
 import se.edugrade.java25.backend.exception.UserNotFoundException;
 import se.edugrade.java25.backend.exception.WorkoutNotFoundException;
 import se.edugrade.java25.backend.model.User;
@@ -36,7 +37,7 @@ public class WorkoutService {
         Workout workout = workoutRepository.findById(workoutId)
                 .orElseThrow(() -> new WorkoutNotFoundException("Workout not found with id: " + workoutId));
         if (!workout.getUser().getUsername().equals(username)) {
-            throw new RuntimeException("Not authorized");
+            throw new ForbiddenException("Not authorized to delete this workout");
         }
         workoutRepository.delete(workout);
     }
