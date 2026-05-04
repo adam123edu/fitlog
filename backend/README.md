@@ -50,8 +50,8 @@ Backend runs on `http://localhost:8080`.
 ```
 
 Tests are located in `src/test/java` and cover:
-- `UserServiceTest`
-- `WorkoutServiceTest`
+- `UserServiceTest` — registration, duplicate validation, load by username
+- `WorkoutServiceTest` — CRUD operations and authorization (users cannot delete each other's workouts)
 
 ## Environment Variables
 The backend requires these variables (set via `.env` in project root):

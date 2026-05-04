@@ -13,6 +13,22 @@ React application for tracking workout sessions.
 - Stats dashboard (total workouts, time, activity types)
 - JWT authentication via localStorage
 
+## Running with Docker
+
+From the project root (starts frontend, backend and database together):
+```bash
+docker-compose up --build
+```
+
+Frontend is served by nginx on port 5173. The backend URL is configured
+at build time via the `VITE_API_URL` build arg (defaults to `http://localhost:8080`).
+
+To deploy to another server, override the build arg in docker-compose.yml:
+```yaml
+args:
+  VITE_API_URL: http://your-server-ip:8080
+```
+
 ## Running Locally
 
 Make sure the backend is running first, then:
@@ -31,6 +47,7 @@ frontend/
 │   └── App.jsx        # Main application — all views and logic
 ├── public/
 ├── index.html
+├── Dockerfile
 └── vite.config.js
 ```
 
