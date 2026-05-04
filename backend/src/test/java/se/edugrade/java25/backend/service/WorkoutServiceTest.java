@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import se.edugrade.java25.backend.exception.ForbiddenException;
 import se.edugrade.java25.backend.exception.UserNotFoundException;
 import se.edugrade.java25.backend.model.User;
 import se.edugrade.java25.backend.model.Workout;
@@ -83,5 +84,35 @@ class WorkoutServiceTest {
         assertNotNull(result);
         assertEquals("Running", result.getType());
         verify(workoutRepository).save(any(Workout.class));
+    }
+
+    @Test
+    @DisplayName("deletes workout when user is the owner")
+    void deleteWorkout_success() {
+        when(workoutRepository.findById(1L)).thenReturn(Optional.of(testWorkout));
+
+        workoutService.deleteWorkout(1L, "testuser");
+
+        verify(workoutRepository).delete(testWorkout);
+    }
+
+    @Test
+    @DisplayName("throws exception when user tries to delete another user's workout")
+    void deleteWorkout_notOwner_throwsException() {
+        when(workoutRepository.findById(1L)).thenReturn(Optional.of(testWorkout));
+
+        assertThrows(ForbiddenException.class,
+                () -> workoutService.deleteWorkout(1L, "otheruser"));
+
+        verify(workoutRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("throws exception when workout not found on delete")
+    void deleteWorkout_workoutNotFound_throwsException() {
+        when(workoutRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> workoutService.deleteWorkout(99L, "testuser"));
     }
 }
