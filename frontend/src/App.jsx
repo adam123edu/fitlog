@@ -394,6 +394,55 @@ const STYLES = `
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* ── CHART ── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 24px 20px;
+    margin-bottom: 28px;
+  }
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .chart-header-title { font-size: 0.95rem; font-weight: 700; }
+  .chart-header-sub { color: var(--muted); font-size: 0.78rem; font-family: var(--mono); }
+  .chart-area {
+    display: flex;
+    align-items: flex-end;
+    height: 120px;
+    gap: 8px;
+  }
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .chart-val {
+    font-size: 0.62rem;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 500;
+    min-height: 12px;
+    line-height: 1;
+  }
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: opacity 0.15s, filter 0.15s;
+    cursor: default;
+    min-height: 3px;
+  }
+  .chart-bar:hover { opacity: 0.8; filter: brightness(1.15); }
+  .chart-day { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); text-transform: uppercase; margin-top: 2px; }
+
   /* ── DIVIDER ── */
   .divider { height: 1px; background: var(--border); margin: 28px 0; }
 
@@ -415,6 +464,20 @@ const typeEmoji = t => {
 
 const totalMinutes = workouts => workouts.reduce((s, w) => s + (w.durationMinutes || 0), 0)
 const uniqueTypes  = workouts => new Set(workouts.map(w => w.type?.toLowerCase())).size
+
+const getLast7Days = workouts => {
+  const days = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    const dateStr = d.toISOString().split('T')[0]
+    const mins = workouts
+      .filter(w => w.date === dateStr)
+      .reduce((sum, w) => sum + (w.durationMinutes || 0), 0)
+    days.push({ label: d.toLocaleDateString('en', { weekday: 'short' }), mins })
+  }
+  return days
+}
 
 export default function App() {
   const [token,    setToken]    = useState(() => localStorage.getItem('token'))
@@ -636,9 +699,11 @@ export default function App() {
   )
 
   // ── DASHBOARD ──
-  const mins = totalMinutes(workouts)
-  const hrs  = Math.floor(mins / 60)
-  const rem  = mins % 60
+  const mins      = totalMinutes(workouts)
+  const hrs       = Math.floor(mins / 60)
+  const rem       = mins % 60
+  const chartData = getLast7Days(workouts)
+  const chartMax  = Math.max(...chartData.map(d => d.mins), 1)
 
   return (
       <>
@@ -675,6 +740,32 @@ export default function App() {
             <div className="stat-card">
               <div className="stat-number">{uniqueTypes(workouts)}</div>
               <div className="stat-label">Activity types</div>
+            </div>
+          </div>
+
+          {/* Weekly Chart */}
+          <div className="chart-card">
+            <div className="chart-header">
+              <span className="chart-header-title">Weekly Activity</span>
+              <span className="chart-header-sub">last 7 days · min</span>
+            </div>
+            <div className="chart-area">
+              {chartData.map((day, i) => (
+                <div className="chart-col" key={i}>
+                  <span className="chart-val">{day.mins > 0 ? day.mins : ''}</span>
+                  <div
+                    className="chart-bar"
+                    style={{
+                      height: `${Math.max((day.mins / chartMax) * 100, day.mins > 0 ? 5 : 2)}%`,
+                      background: day.mins > 0
+                        ? 'linear-gradient(to top, var(--accent), var(--accent2))'
+                        : 'var(--border)'
+                    }}
+                    title={`${day.mins} min`}
+                  />
+                  <span className="chart-day">{day.label}</span>
+                </div>
+              ))}
             </div>
           </div>
 
