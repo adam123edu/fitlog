@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +49,22 @@ public class WorkoutController {
         workout.setNotes(request.getNotes());
 
         Workout saved = workoutService.addWorkout(authentication.getName(), workout);
+        return ResponseEntity.ok(toResponse(saved));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkoutResponse> updateWorkout(
+            @PathVariable Long id,
+            @Valid @RequestBody WorkoutRequest request,
+            Authentication authentication) {
+
+        Workout updates = new Workout();
+        updates.setType(request.getType());
+        updates.setDurationMinutes(request.getDurationMinutes());
+        updates.setDate(request.getDate());
+        updates.setNotes(request.getNotes());
+
+        Workout saved = workoutService.updateWorkout(id, authentication.getName(), updates);
         return ResponseEntity.ok(toResponse(saved));
     }
 

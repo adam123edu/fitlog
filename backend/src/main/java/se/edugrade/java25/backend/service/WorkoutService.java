@@ -33,6 +33,19 @@ public class WorkoutService {
         return workoutRepository.save(workout);
     }
 
+    public Workout updateWorkout(Long workoutId, String username, Workout updates) {
+        Workout workout = workoutRepository.findById(workoutId)
+                .orElseThrow(() -> new WorkoutNotFoundException("Workout not found with id: " + workoutId));
+        if (!workout.getUser().getUsername().equals(username)) {
+            throw new ForbiddenException("Not authorized to edit this workout");
+        }
+        workout.setType(updates.getType());
+        workout.setDurationMinutes(updates.getDurationMinutes());
+        workout.setDate(updates.getDate());
+        workout.setNotes(updates.getNotes());
+        return workoutRepository.save(workout);
+    }
+
     public void deleteWorkout(Long workoutId, String username) {
         Workout workout = workoutRepository.findById(workoutId)
                 .orElseThrow(() -> new WorkoutNotFoundException("Workout not found with id: " + workoutId));

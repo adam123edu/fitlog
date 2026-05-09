@@ -201,6 +201,15 @@ const STYLES = `
     border-radius: 8px;
   }
   .btn-danger-ghost:hover { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.3); }
+  .btn-edit-ghost {
+    background: transparent;
+    color: var(--accent2);
+    border: 1.5px solid transparent;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+  .btn-edit-ghost:hover { background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.3); }
   .btn-sm { padding: 8px 16px; font-size: 0.85rem; border-radius: 8px; }
   .btn-accent-ghost {
     background: transparent;
@@ -414,7 +423,8 @@ export default function App() {
   const [workouts, setWorkouts] = useState([])
   const [error,    setError]    = useState('')
   const [success,  setSuccess]  = useState('')
-  const [showAdd,  setShowAdd]  = useState(false)
+  const [showAdd,      setShowAdd]      = useState(false)
+  const [editingWorkout, setEditingWorkout] = useState(null)
   const [loading,  setLoading]  = useState({ login: false, register: false, add: false, load: false })
 
   const [loginForm,    setLoginForm]    = useState({ username: '', password: '' })
@@ -495,26 +505,35 @@ export default function App() {
     finally { setLoading(l => ({ ...l, register: false })) }
   }
 
-  async function addWorkout() {
+  async function saveWorkout() {
     if (!workoutForm.type || !workoutForm.durationMinutes || !workoutForm.date)
       return flash('error', 'Type, duration and date are required')
     setLoading(l => ({ ...l, add: true }))
+    const isEdit = editingWorkout !== null
+    const url = isEdit ? `${API}/api/workouts/${editingWorkout.id}` : `${API}/api/workouts`
     try {
-      const res = await fetch(`${API}/api/workouts`, {
-        method: 'POST',
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ ...workoutForm, durationMinutes: parseInt(workoutForm.durationMinutes) })
       })
       if (res.ok) {
         setWorkoutForm({ type: '', durationMinutes: '', date: '', notes: '' })
         setShowAdd(false)
-        flash('success', 'Workout logged!')
+        setEditingWorkout(null)
+        flash('success', isEdit ? 'Workout updated!' : 'Workout logged!')
         loadWorkouts()
       } else {
-        flash('error', 'Failed to add workout')
+        flash('error', isEdit ? 'Failed to update workout' : 'Failed to add workout')
       }
     } catch { flash('error', 'Could not connect to server') }
     finally { setLoading(l => ({ ...l, add: false })) }
+  }
+
+  function startEdit(w) {
+    setWorkoutForm({ type: w.type || '', durationMinutes: String(w.durationMinutes || ''), date: w.date || '', notes: w.notes || '' })
+    setEditingWorkout(w)
+    setShowAdd(true)
   }
 
   async function deleteWorkout(id) {
@@ -531,7 +550,7 @@ export default function App() {
     localStorage.removeItem('token')
     localStorage.removeItem('username')
     setToken(null); setUsername(''); setWorkouts([])
-    setView('login'); setShowAdd(false)
+    setView('login'); setShowAdd(false); setEditingWorkout(null)
   }
 
   const Banner = () => (
@@ -664,7 +683,10 @@ export default function App() {
             <span className="section-title">My Workouts</span>
             <button
                 className={`btn btn-sm ${showAdd ? 'btn-ghost' : 'btn-accent-ghost'}`}
-                onClick={() => setShowAdd(s => !s)}
+                onClick={() => {
+                  if (showAdd) { setEditingWorkout(null); setWorkoutForm({ type: '', durationMinutes: '', date: '', notes: '' }) }
+                  setShowAdd(s => !s)
+                }}
             >
               {showAdd ? '✕ Cancel' : '+ Log workout'}
             </button>
@@ -672,7 +694,7 @@ export default function App() {
 
           {showAdd && (
               <div className="add-panel">
-                <div style={{ fontWeight: 700, marginBottom: 20, fontSize: '1rem' }}>New workout</div>
+                <div style={{ fontWeight: 700, marginBottom: 20, fontSize: '1rem' }}>{editingWorkout ? 'Edit workout' : 'New workout'}</div>
                 <div className="form-grid">
                   <div className="field">
                     <label>Activity type</label>
@@ -695,8 +717,8 @@ export default function App() {
                               onChange={e => setWorkoutForm({ ...workoutForm, notes: e.target.value })} />
                   </div>
                 </div>
-                <button className="btn btn-primary" style={{ marginTop: 4 }} onClick={addWorkout} disabled={loading.add}>
-                  {loading.add ? <><span className="spinner" /> Saving…</> : 'Save workout →'}
+                <button className="btn btn-primary" style={{ marginTop: 4 }} onClick={saveWorkout} disabled={loading.add}>
+                  {loading.add ? <><span className="spinner" /> Saving…</> : editingWorkout ? 'Update workout →' : 'Save workout →'}
                 </button>
               </div>
           )}
@@ -728,7 +750,10 @@ export default function App() {
                         </div>
                         {w.notes && <div className="workout-notes">{w.notes}</div>}
                       </div>
-                      <button className="btn btn-danger-ghost" onClick={() => deleteWorkout(w.id)}>Delete</button>
+                      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                        <button className="btn btn-edit-ghost" onClick={() => startEdit(w)}>Edit</button>
+                        <button className="btn btn-danger-ghost" onClick={() => deleteWorkout(w.id)}>Delete</button>
+                      </div>
                     </div>
                 ))}
               </div>
