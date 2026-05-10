@@ -9,8 +9,9 @@ React application for tracking workout sessions.
 
 ## Features
 - User registration and login
-- Add, view and delete workout sessions
+- Add, edit and delete workout sessions
 - Stats dashboard (total workouts, time, activity types)
+- Weekly activity bar chart (last 7 days, vanilla CSS)
 - JWT authentication via localStorage
 
 ## Running with Docker
@@ -58,4 +59,3 @@ frontend/
 | `npm run dev` | Start development server |
 | `npm run build` | Build for production |
 | `npm run preview` | Preview production build |
-# Railway deploy trigger

@@ -26,6 +26,7 @@ Both return `{token, username}`.
 |---|---|---|---|
 | GET | `/api/workouts` | Bearer token | Get all workouts |
 | POST | `/api/workouts` | Bearer token | Add a workout |
+| PUT | `/api/workouts/{id}` | Bearer token | Update a workout |
 | DELETE | `/api/workouts/{id}` | Bearer token | Delete a workout |
 
 ## Running Locally
