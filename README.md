@@ -1,22 +1,45 @@
-# FitLog — Workout Tracker
+# FitLog
 
-Fullstack workout tracking app built with Spring Boot, React and MySQL.
+A fullstack workout tracker. Users register, log in and keep a personal log of their workouts. The project covers the whole chain: a secured REST API, a React frontend, a MySQL database, Docker and a CI pipeline in GitHub Actions.
 
-## Live Demo
+## Tech stack
 
-[https://elegant-vibrancy-production-7386.up.railway.app](https://elegant-vibrancy-production-7386.up.railway.app)
+| Area | Technologies |
+|---|---|
+| Backend | Java 21, Spring Boot 3, Spring Data JPA, Spring Security |
+| Auth | JWT (stateless), BCrypt password hashing |
+| Frontend | React 19, Vite, served by nginx |
+| Database | MySQL 8 |
+| Testing | JUnit 5, Mockito |
+| DevOps | Docker, Docker Compose, GitHub Actions, Railway |
 
-## Tech Stack
+## Architecture
 
-- **Backend:** Spring Boot 3, Java 21, JWT authentication
-- **Frontend:** React 19, Vite, served by nginx
-- **Database:** MySQL 8.0
-- **CI/CD:** GitHub Actions
-- **Deployment:** Railway
+```mermaid
+flowchart LR
+    U[Browser] --> F[React frontend<br/>nginx]
+    F -->|REST + JWT| B[Spring Boot API]
+    B --> DB[(MySQL)]
+```
 
-## Running Locally with Docker
+The backend is layered into controller, service, repository and model, with DTOs at the API boundary and a global exception handler that maps errors to proper HTTP status codes. A JWT filter authenticates each request, and a user can only read and change their own workouts.
 
-### 1. Create a `.env` file in the project root
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in and receive a JWT |
+| GET | `/api/workouts` | List your workouts |
+| POST | `/api/workouts` | Log a workout |
+| PUT | `/api/workouts/{id}` | Update a workout |
+| DELETE | `/api/workouts/{id}` | Delete a workout |
+
+All `/api/workouts` endpoints require `Authorization: Bearer <token>`.
+
+## Run locally with Docker
+
+Create a `.env` file in the project root:
 
 ```
 DB_NAME=workout_tracker
@@ -26,38 +49,27 @@ DB_ROOT_PASSWORD=yourrootpassword
 JWT_SECRET=your-long-secret-key-here
 ```
 
-### 2. Start all services
+Start everything:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-This starts frontend (port 5173), backend (port 8080) and database together.
+Frontend: http://localhost:5173, backend: http://localhost:8080
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### Local development (without Docker)
-
-Start backend + database first, then run the frontend dev server:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-## Running Tests
+## Tests and CI
 
 ```bash
 cd backend
 ./mvnw test
 ```
 
+Every push and pull request to `main` runs the test suite in GitHub Actions and uploads the test reports.
+
 ## Deployment
 
-The application is deployed on [Railway](https://railway.app) as two separate services:
+The app was deployed on Railway as separate frontend and backend services with a managed MySQL database. The backend URL is passed to the frontend at build time through the `VITE_API_URL` build argument.
 
-- **Frontend** — React app built with Vite and served by nginx
-- **Backend** — Spring Boot JAR connected to a Railway MySQL database
+## Background
 
-The backend URL is passed to the frontend at Docker build time via the `VITE_API_URL` build argument.
+Built individually as part of a DevOps course in the Agile Java Developer program at Edugrade.
