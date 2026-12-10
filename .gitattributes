@@ -1,0 +1,3 @@
+# Keep the React frontend out of GitHub language stats so the Java backend shows as the main language.
+# The frontend is still part of the project and described in the README.
+frontend/** linguist-detectable=false
